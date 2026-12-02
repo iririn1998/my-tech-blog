@@ -1,7 +1,6 @@
 import ArticleListItem from './ArticleListItem.astro';
 
 const meta = {
-	title: 'Components/ArticleListItem',
 	component: ArticleListItem,
 };
 

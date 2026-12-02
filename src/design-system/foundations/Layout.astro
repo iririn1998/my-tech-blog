@@ -1,0 +1,197 @@
+---
+/**
+ * Foundations / Layout — レイアウトのトークンと、サイト内で使っているブレークポイントの棚卸し。
+ * トークンは src/styles/tokens.css、ブレークポイントはサイトのソースコードから集計する。
+ */
+import DocPage from '../docs/DocPage.astro';
+import DocSection from '../docs/DocSection.astro';
+import TokenName from '../docs/TokenName.astro';
+import Usage from '../docs/Usage.astro';
+import { collectBreakpoints } from '../lib/source';
+import { getToken, groupTokens } from '../lib/tokens';
+
+const layoutTokens = groupTokens('レイアウト').flatMap(([, list]) => list);
+const maxWidth = Number.parseFloat(getToken('--layout-max-width').light);
+const measure = Number.parseFloat(getToken('--measure-body').light);
+const breakpoints = collectBreakpoints();
+---
+
+<DocPage eyebrow="Foundations" title="Layout">
+	<p slot="lead">
+		ページは最大幅 {maxWidth}px の中央寄せで、画面端には画面幅に応じた余白を取ります。記事本文は 1 行が長くなりすぎないよう {measure}px
+		に収めます。
+	</p>
+
+	<DocSection index="01" id="layout-tokens" title="サイズ">
+		<div class="doc-table-wrap">
+			<table class="doc-table">
+				<thead>
+					<tr>
+						<th scope="col">トークン</th>
+						<th scope="col">値</th>
+						<th scope="col">役割</th>
+						<th scope="col">使用箇所</th>
+					</tr>
+				</thead>
+				<tbody>
+					{
+						layoutTokens.map((token) => (
+							<tr>
+								<th scope="row">
+									<TokenName name={token.name} />
+								</th>
+								<td class="doc-value">{token.light}</td>
+								<td>{token.description}</td>
+								<td>
+									<Usage name={token.name} />
+								</td>
+							</tr>
+						))
+					}
+				</tbody>
+			</table>
+		</div>
+
+		<h3>ページの骨組み</h3>
+		<p class="doc-note">
+			幅の比率をそろえた模式図です。画面端の余白 (<code>--layout-gutter</code
+			>) だけは、いま表示している画面幅での実際の値で描いています。
+		</p>
+		<div class="diagram" aria-hidden="true">
+			<div class="diagram-header">
+				<span class="mono">header — --header-height</span>
+			</div>
+			<div class="diagram-page">
+				<span class="gutter"></span>
+				<div class="diagram-container">
+					<span class="label mono">--layout-max-width ({maxWidth}px)</span>
+					<div class="diagram-measure" style={`width: ${(measure / maxWidth) * 100}%`}>
+						<span class="label mono">--measure-body ({measure}px)</span>
+					</div>
+				</div>
+				<span class="gutter"></span>
+			</div>
+		</div>
+	</DocSection>
+
+	<DocSection index="02" id="layout-breakpoints" title="ブレークポイントの棚卸し">
+		<p class="doc-note">
+			CSS のカスタムプロパティはメディアクエリに使えないため、ブレークポイントはトークンにしていません。サイトのソースコードで使っている値の一覧です。新しく追加するときは、ここにある値にそろえます。
+		</p>
+		<div class="doc-table-wrap">
+			<table class="doc-table">
+				<thead>
+					<tr>
+						<th scope="col">条件</th>
+						<th scope="col">件数</th>
+						<th scope="col">使っているファイル</th>
+					</tr>
+				</thead>
+				<tbody>
+					{
+						breakpoints.map((usage) => (
+							<tr>
+								<th scope="row" class="mono">
+									({usage.value})
+								</th>
+								<td class="mono">{usage.count}</td>
+								<td>
+									<ul class="files">
+										{usage.files.map((file) => (
+											<li class="mono">
+												{file.path}
+												{file.count > 1 && <span class="times"> ×{file.count}</span>}
+											</li>
+										))}
+									</ul>
+								</td>
+							</tr>
+						))
+					}
+				</tbody>
+			</table>
+		</div>
+	</DocSection>
+</DocPage>
+
+<style>
+	code {
+		padding: 0.1em 0.4em;
+		border-radius: var(--radius-sm);
+		background: var(--color-surface-2);
+		font-family: var(--font-mono);
+		font-size: 0.86em;
+		letter-spacing: 0;
+	}
+
+	.diagram {
+		overflow: hidden;
+		border: 1px solid var(--color-line);
+		border-radius: var(--radius-lg);
+		font-size: 0.75rem;
+	}
+
+	.diagram-header {
+		display: flex;
+		align-items: center;
+		height: var(--header-height);
+		padding: 0 16px;
+		border-bottom: 1px solid var(--color-line);
+		background: var(--color-surface);
+		color: var(--color-muted);
+	}
+
+	.diagram-page {
+		display: flex;
+		min-height: 200px;
+	}
+
+	.gutter {
+		flex: none;
+		width: var(--layout-gutter);
+		background: repeating-linear-gradient(
+			-45deg,
+			var(--color-surface-2) 0 4px,
+			transparent 4px 8px
+		);
+	}
+
+	.diagram-container {
+		display: grid;
+		flex: 1;
+		align-content: start;
+		gap: 12px;
+		padding: 16px 0;
+		border-inline: 1px dashed var(--color-line-2);
+	}
+
+	.diagram-measure {
+		height: 120px;
+		margin: 0 auto;
+		border-radius: var(--radius-md);
+		background: var(--color-leaf-soft);
+	}
+
+	.label {
+		display: block;
+		padding: 0 12px;
+		color: var(--color-ink-2);
+	}
+
+	.diagram-measure .label {
+		padding-top: 10px;
+		color: var(--color-leaf-2);
+	}
+
+	.files {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		color: var(--color-ink-2);
+		font-size: 0.75rem;
+	}
+
+	.times {
+		color: var(--color-muted);
+	}
+</style>

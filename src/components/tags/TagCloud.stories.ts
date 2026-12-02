@@ -1,7 +1,6 @@
 import TagCloud from './TagCloud.astro';
 
 const meta = {
-	title: 'Tags/TagCloud',
 	component: TagCloud,
 };
 

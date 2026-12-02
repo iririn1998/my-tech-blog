@@ -1,7 +1,6 @@
 import TagSection from './TagSection.astro';
 
 const meta = {
-	title: 'Tags/TagSection',
 	component: TagSection,
 };
 

@@ -1,0 +1,136 @@
+---
+/**
+ * Foundations / Shape — 角丸と影のトークン。
+ * トークンの値と役割は src/styles/tokens.css から読み込む。
+ */
+import DocPage from '../docs/DocPage.astro';
+import DocSection from '../docs/DocSection.astro';
+import TokenName from '../docs/TokenName.astro';
+import Usage from '../docs/Usage.astro';
+import { groupTokens } from '../lib/tokens';
+
+const radii = groupTokens('形: 角丸').flatMap(([, list]) => list);
+const shadows = groupTokens('形: 影').flatMap(([, list]) => list);
+---
+
+<DocPage eyebrow="Foundations" title="Shape">
+	<p slot="lead">
+		角丸は要素の大きさに合わせて 4 段階から選びます。影は「ホバーで浮き上がる」ときにだけ使い、普段の面は線と塗りで区切ります。
+	</p>
+
+	<DocSection index="01" id="shape-radius" title="角丸">
+		<p class="doc-note">
+			タグやボタンなど丸い端にしたいものは、トークンではなく <code>999px</code> を指定します。
+		</p>
+		<ul class="cards">
+			{
+				radii.map((token) => (
+					<li class="card">
+						<div class="radius-sample" style={`border-radius: var(${token.name})`} aria-hidden="true" />
+						<TokenName name={token.name} />
+						<span class="doc-value">{token.light}</span>
+						{token.description && <span class="description">{token.description}</span>}
+						<Usage name={token.name} />
+					</li>
+				))
+			}
+		</ul>
+	</DocSection>
+
+	<DocSection index="02" id="shape-shadow" title="影">
+		<p class="doc-note">見本にポインターを乗せると、実際のカードと同じように浮き上がります。</p>
+		<ul class="cards">
+			{
+				shadows.map((token) => (
+					<li class="card">
+						<div class="shadow-stage" aria-hidden="true">
+							<div class="shadow-sample" style={`--sample-shadow: var(${token.name})`} />
+						</div>
+						<TokenName name={token.name} />
+						<span class="doc-value">{token.light}</span>
+						{token.description && <span class="description">{token.description}</span>}
+						<Usage name={token.name} />
+					</li>
+				))
+			}
+		</ul>
+	</DocSection>
+</DocPage>
+
+<style>
+	code {
+		padding: 0.1em 0.4em;
+		border-radius: var(--radius-sm);
+		background: var(--color-surface-2);
+		font-family: var(--font-mono);
+		font-size: 0.86em;
+		letter-spacing: 0;
+	}
+
+	.cards {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+		gap: 16px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.card {
+		display: grid;
+		align-content: start;
+		gap: 6px;
+		justify-items: start;
+		padding: 20px;
+		border: 1px solid var(--color-line);
+		border-radius: var(--radius-lg);
+	}
+
+	.description {
+		color: var(--color-ink-2);
+		font-size: 0.8125rem;
+		line-height: 1.6;
+	}
+
+	.radius-sample {
+		width: 100%;
+		height: 88px;
+		margin-bottom: 10px;
+		border: 2px solid var(--color-leaf);
+		background: var(--color-leaf-soft);
+	}
+
+	.shadow-stage {
+		display: grid;
+		place-items: center;
+		width: 100%;
+		height: 120px;
+		margin-bottom: 10px;
+		border-radius: var(--radius-md);
+		background: var(--color-surface);
+	}
+
+	.shadow-sample {
+		width: 60%;
+		height: 64px;
+		border: 1px solid var(--color-line);
+		border-radius: var(--radius-lg);
+		background: var(--color-bg);
+		transition:
+			transform var(--dur-base) var(--ease-out),
+			box-shadow var(--dur-base) var(--ease-out);
+	}
+
+	@media (hover: hover) {
+		.shadow-stage:hover .shadow-sample {
+			box-shadow: var(--sample-shadow);
+			transform: translateY(-4px);
+		}
+	}
+
+	@media (hover: none) {
+		.shadow-sample {
+			box-shadow: var(--sample-shadow);
+		}
+	}
+</style>

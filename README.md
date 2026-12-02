@@ -2,7 +2,7 @@
 
 Web フロントエンドを中心に、試したこと・つまずいたこと・直したことを記録する個人技術ブログです。
 
-Astro の Content Collections で Markdown 記事を管理し、Cloudflare Workers へ静的サイトとしてデプロイします。コンポーネントは Storybook でも確認できます。
+Astro の Content Collections で Markdown 記事を管理し、Cloudflare Workers へ静的サイトとしてデプロイします。コンポーネントとデザインシステムは Astrobook で確認できます。
 
 ## 主な機能
 
@@ -12,7 +12,7 @@ Astro の Content Collections で Markdown 記事を管理し、Cloudflare Worke
 - ライト / ダークテーマの切り替え（OS の設定にも追従）
 - コードブロックのコピー、行番号、ファイル名表示、行ハイライト
 - canonical URL、Open Graph、サイトマップの生成
-- Storybook による UI コンポーネントの確認
+- Astrobook によるデザインシステム（トークン一覧・コンポーネントの確認）
 
 ## デザインとモーション
 
@@ -32,13 +32,58 @@ Astro の Content Collections で Markdown 記事を管理し、Cloudflare Worke
 - 目次シート: `<dialog>` と `@starting-style`
 - テーマ切替: `document.startViewTransition()` による円形リビール
 
+## デザインシステム (Astrobook)
+
+コンポーネントとデザイントークンは [Astrobook](https://github.com/ocavue/astrobook) で確認します。開発サーバーを起動すると `http://localhost:4321/astrobook/` で開けます。本番のビルド (`pnpm build`) には含まれません。
+
+- **Foundations**: Color / Typography / Motion / Shape / Layout。値と役割は `src/styles/tokens.css` から自動で読み込み、各トークンを参照しているファイル数、文字色と背景のコントラスト比、文字サイズとブレークポイントの棚卸しも表示します。
+- **Components**: `src` 以下の `*.stories.ts` から一覧を作ります。サイドバーの並びはディレクトリ構成のままです。
+
+### トークンを追加・変更する
+
+`src/styles/tokens.css` を編集すると、Foundations のページに自動で反映されます。分類名だけを書いたコメント行（例: `/* 色: 面 */`）から次の分類までが 1 つの分類になり、各トークンの行末コメントが役割の説明になります。
+
+```css
+/* 色: 面 */
+--color-bg: #ffffff; /* ページの背景 */
+```
+
+### stories を書く
+
+コンポーネントと同じディレクトリに `*.stories.ts` を置きます。書式は Storybook の Component Story Format (CSF3) のうち `args` と `decorators` だけに対応しています。`title` や `parameters` は使えません。新しい stories ファイルを追加したときは、開発サーバーを再起動してください。
+
+```ts
+// src/components/SiteFooter.stories.ts
+import SiteFooter from './SiteFooter.astro';
+
+export default { component: SiteFooter };
+export const Default = {};
+```
+
+Astrobook は Astro コンポーネントにスロットを渡せないため、`src/design-system/story` のヘルパーを使います。
+
+```ts
+import { centered, withSlots } from '../design-system/story';
+import Tag from './Tag.astro';
+
+// スロット (既定のスロットのみ) を渡す。args はコンポーネントの Props で型チェックされる
+const { meta, story } = withSlots(Tag);
+export default meta;
+export const Accent = story({ args: { variant: 'accent' }, slot: 'React' });
+
+// 表示領域を変える: fullscreen (余白なし) / centered (中央) / maxWidth('720px')
+export const Centered = story({ slot: 'React', decorators: [centered] });
+```
+
+ストーリー名をファイル名と同じ 1 つだけにすると、サイドバーでは入れ子にならずに表示されます（例: `ThemeToggle.stories.ts` の `export const ThemeToggle`）。
+
 ## 技術スタック
 
 - [Astro](https://astro.build/)
 - [Astro Content Collections](https://docs.astro.build/en/guides/content-collections/)
 - フォント: [IBM Plex Sans JP](https://fonts.google.com/specimen/IBM+Plex+Sans+JP) / [JetBrains Mono](https://fonts.google.com/specimen/JetBrains+Mono)（Google Fonts）
 - コードハイライト: [Shiki](https://shiki.style/)（独自テーマ `src/markdown/web-ranch-theme.mjs`）
-- [Storybook](https://storybook.js.org/)
+- [Astrobook](https://github.com/ocavue/astrobook)
 - [Oxfmt](https://oxc.rs/docs/guide/usage/formatter.html) / [Oxlint](https://oxc.rs/docs/guide/usage/linter.html)
 - [Cloudflare Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/)
 - [mise](https://mise.jdx.dev/) / [pnpm](https://pnpm.io/)
@@ -68,21 +113,21 @@ pnpm exec astro dev stop
 
 ## コマンド
 
-| コマンド                  | 内容                                           |
-| :------------------------ | :--------------------------------------------- |
-| `pnpm dev`                | 開発サーバーをフォアグラウンドで起動           |
-| `pnpm build`              | 本番用サイトを `dist/` に生成                  |
-| `pnpm preview`            | 本番ビルドをローカルでプレビュー               |
-| `pnpm storybook`          | Storybook を `localhost:6006` で起動           |
-| `pnpm build-storybook`    | 静的な Storybook を `storybook-static/` に生成 |
-| `pnpm preview:cloudflare` | Cloudflare Workers 上の挙動をローカルで確認    |
-| `pnpm deploy`             | ビルドして Cloudflare Workers へデプロイ       |
-| `pnpm typecheck`          | Astro と TypeScript の型チェック               |
-| `pnpm lint`               | Oxlint でコードを検査                          |
-| `pnpm lint:fix`           | Oxlint の安全な修正を適用                      |
-| `pnpm format`             | Oxfmt でファイルを整形                         |
-| `pnpm format:check`       | ファイルを変更せずフォーマットを検査           |
-| `pnpm astro -- --help`    | Astro CLI のヘルプを表示                       |
+| コマンド                  | 内容                                                |
+| :------------------------ | :-------------------------------------------------- |
+| `pnpm dev`                | 開発サーバーをフォアグラウンドで起動                |
+| `pnpm build`              | 本番用サイトを `dist/` に生成                       |
+| `pnpm preview`            | 本番ビルドをローカルでプレビュー                    |
+| `pnpm astrobook:build`    | Astrobook を含めたサイトを `dist-astrobook/` に生成 |
+| `pnpm astrobook:preview`  | `pnpm astrobook:build` の結果をプレビュー           |
+| `pnpm preview:cloudflare` | Cloudflare Workers 上の挙動をローカルで確認         |
+| `pnpm deploy`             | ビルドして Cloudflare Workers へデプロイ            |
+| `pnpm typecheck`          | Astro と TypeScript の型チェック                    |
+| `pnpm lint`               | Oxlint でコードを検査                               |
+| `pnpm lint:fix`           | Oxlint の安全な修正を適用                           |
+| `pnpm format`             | Oxfmt でファイルを整形                              |
+| `pnpm format:check`       | ファイルを変更せずフォーマットを検査                |
+| `pnpm astro -- --help`    | Astro CLI のヘルプを表示                            |
 
 ## 記事の追加
 
@@ -127,8 +172,9 @@ import type { Post } from './post';
 ├── .github/workflows/      # GitHub Actions のデプロイワークフロー
 ├── public/                 # 画像、favicon、Cloudflare Pages のヘッダー設定
 ├── src/
-│   ├── components/        # UI コンポーネントと Storybook stories
+│   ├── components/        # UI コンポーネントと stories (*.stories.ts)
 │   ├── content/blog/      # Markdown 記事
+│   ├── design-system/     # Astrobook の設定・Foundations のドキュメント・stories 用ヘルパー
 │   ├── layouts/           # 共通・記事レイアウト
 │   ├── markdown/          # コードブロックの Shiki テーマと transformer
 │   ├── pages/             # Astro のページと動的ルート

@@ -1,19 +1,17 @@
+import { fullscreen } from '../design-system/story';
 import SiteNav from './SiteNav.astro';
 
-const meta = {
-	title: 'Components/SiteNav',
+export default {
 	component: SiteNav,
-	parameters: {
-		layout: 'fullscreen',
-	},
 };
 
-export default meta;
-
-export const Default = {};
+export const Default = {
+	decorators: [fullscreen],
+};
 
 export const WithContextTitle = {
 	args: {
 		contextTitle: 'TypeScriptの循環importを理解して直す',
 	},
+	decorators: [fullscreen],
 };

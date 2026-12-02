@@ -1,0 +1,300 @@
+---
+/**
+ * Foundations / Motion — 動きの原則と、時間・加減速のトークン。
+ * トークンの値と役割は src/styles/tokens.css から読み込む。
+ * 「再生」を押すと、各トークンで丸が端から端へ動く (もう一度押すと戻る)。
+ */
+import DocPage from '../docs/DocPage.astro';
+import DocSection from '../docs/DocSection.astro';
+import TokenName from '../docs/TokenName.astro';
+import Usage from '../docs/Usage.astro';
+import { groupTokens } from '../lib/tokens';
+
+const durations = groupTokens('動き: 時間').flatMap(([, list]) => list);
+const easings = groupTokens('動き: 加減速').flatMap(([, list]) => list);
+
+/** 加減速の見本を再生する時間。曲線の違いが分かるように長めにする */
+const EASING_DEMO_MS = 1200;
+
+/** cubic-bezier(x1, y1, x2, y2) を 100×100 の SVG パスにする (y は上が 1) */
+function curvePath(value: string): { path: string; handles: string } | undefined {
+	const numbers = value.match(/cubic-bezier\(([^)]+)\)/)?.[1].split(',').map(Number);
+	if (!numbers || numbers.length !== 4 || numbers.some(Number.isNaN)) return undefined;
+	const [x1, y1, x2, y2] = numbers.map((n) => n * 100);
+	const y = (v: number) => 100 - v;
+	return {
+		path: `M0 100 C${x1} ${y(y1)} ${x2} ${y(y2)} 100 0`,
+		handles: `M0 100 L${x1} ${y(y1)} M100 0 L${x2} ${y(y2)}`,
+	};
+}
+---
+
+<DocPage eyebrow="Foundations" title="Motion">
+	<p slot="lead">
+		コンセプトは「Quiet Motion — 読むことを邪魔しない動き」。アニメーションは装飾ではなく、現在地・進捗・状態の変化を伝えるためだけに使います。
+	</p>
+
+	<DocSection index="01" id="motion-principles" title="原則">
+		<ol class="doc-list">
+			<li>
+				<strong>本文は動かさない</strong>
+				<span>記事本文・コード・画像は、表示したあとに動かしません。</span>
+			</li>
+			<li>
+				<strong>動きは状態を伝えるときだけ</strong>
+				<span>ホバー・現在地・進捗・完了など、状態が変わったことを知らせるときに使います。</span>
+			</li>
+			<li>
+				<strong>速く、一度だけ</strong>
+				<span
+					>操作への反応は 200ms (<code>--dur-fast</code>) 以内。スクロールで現れる要素は初回だけ動かします。</span
+				>
+			</li>
+			<li>
+				<strong>いつでも減らせる</strong>
+				<span
+					><code>prefers-reduced-motion: reduce</code> では、すべての動きを即時の切り替えにします。</span
+				>
+			</li>
+		</ol>
+	</DocSection>
+
+	<DocSection index="02" id="motion-durations" title="時間">
+		<div class="demo" data-motion-demo>
+			<div class="demo-head">
+				<p class="doc-note">加減速はすべて <code>--ease-standard</code> で再生します。</p>
+				<button class="play" type="button" data-motion-play>再生</button>
+			</div>
+			<ul class="rows">
+				{
+					durations.map((token) => (
+						<li class="row">
+							<div class="meta">
+								<TokenName name={token.name} />
+								<span class="doc-value">{token.light}</span>
+								{token.description && <span class="description">{token.description}</span>}
+								<Usage name={token.name} />
+							</div>
+							<div class="track" aria-hidden="true">
+								<span
+									class="ball"
+									style={`transition-duration: var(${token.name}); transition-timing-function: var(--ease-standard)`}
+								/>
+							</div>
+						</li>
+					))
+				}
+			</ul>
+		</div>
+	</DocSection>
+
+	<DocSection index="03" id="motion-easings" title="加減速">
+		<div class="demo" data-motion-demo>
+			<div class="demo-head">
+				<p class="doc-note">
+					曲線の違いが分かるように、どれも {EASING_DEMO_MS}ms で再生します。
+				</p>
+				<button class="play" type="button" data-motion-play>再生</button>
+			</div>
+			<ul class="rows">
+				{
+					easings.map((token) => {
+						const curve = curvePath(token.light);
+						return (
+							<li class="row easing">
+								{curve && (
+									<svg class="curve" viewBox="-6 -6 112 112" aria-hidden="true" focusable="false">
+										<rect class="curve-frame" x="0" y="0" width="100" height="100" />
+										<path class="curve-handles" d={curve.handles} />
+										<path class="curve-line" d={curve.path} />
+									</svg>
+								)}
+								<div class="meta">
+									<TokenName name={token.name} />
+									<span class="doc-value">{token.light}</span>
+									{token.description && <span class="description">{token.description}</span>}
+									<Usage name={token.name} />
+								</div>
+								<div class="track" aria-hidden="true">
+									<span
+										class="ball"
+										style={`transition-duration: ${EASING_DEMO_MS}ms; transition-timing-function: var(${token.name})`}
+									/>
+								</div>
+							</li>
+						);
+					})
+				}
+			</ul>
+		</div>
+	</DocSection>
+
+	<DocSection index="04" id="motion-reduced" title="モーション軽減">
+		<p class="doc-note">
+			OS で「視差効果を減らす」などを有効にしている場合、src/styles/global.css
+			がすべてのアニメーションとトランジションを 1ms にします。コンポーネント側で個別に対応する必要はありません。上の見本も、その設定では即時に切り替わります。
+		</p>
+		<pre class="doc-code"><code>{`@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 1ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 1ms !important;
+	}
+}`}</code></pre>
+	</DocSection>
+</DocPage>
+
+<script>
+	document.addEventListener('click', (event) => {
+		const button = event.target instanceof Element ? event.target.closest('[data-motion-play]') : null;
+		const demo = button?.closest('[data-motion-demo]');
+		if (!button || !demo) return;
+		const playing = demo.toggleAttribute('data-playing');
+		button.textContent = playing ? '戻す' : '再生';
+	});
+</script>
+
+<style>
+	code {
+		padding: 0.1em 0.4em;
+		border-radius: var(--radius-sm);
+		background: var(--color-surface-2);
+		font-family: var(--font-mono);
+		font-size: 0.86em;
+		letter-spacing: 0;
+	}
+
+	pre code {
+		padding: 0;
+		background: none;
+		font-size: inherit;
+	}
+
+	.demo-head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px 24px;
+		margin-bottom: 16px;
+	}
+
+	.demo-head .doc-note {
+		margin: 0;
+	}
+
+	.play {
+		min-width: 88px;
+		min-height: 40px;
+		padding: 0 18px;
+		border: 1px solid var(--color-leaf);
+		border-radius: 999px;
+		background: var(--color-bg);
+		color: var(--color-leaf-2);
+		font: inherit;
+		font-size: 0.875rem;
+		font-weight: 500;
+		cursor: pointer;
+		transition: background-color var(--dur-fast) var(--ease-standard);
+	}
+
+	@media (hover: hover) {
+		.play:hover {
+			background: var(--color-leaf-soft);
+		}
+	}
+
+	.rows {
+		display: grid;
+		margin: 0;
+		padding: 0;
+		border: 1px solid var(--color-line);
+		border-radius: var(--radius-lg);
+		list-style: none;
+	}
+
+	.row {
+		display: grid;
+		grid-template-columns: minmax(200px, 280px) minmax(0, 1fr);
+		gap: 16px 32px;
+		align-items: center;
+		padding: 20px 24px;
+	}
+
+	.row + .row {
+		border-top: 1px solid var(--color-line);
+	}
+
+	.row.easing {
+		grid-template-columns: 88px minmax(200px, 280px) minmax(0, 1fr);
+	}
+
+	.meta {
+		display: grid;
+		gap: 4px;
+		justify-items: start;
+	}
+
+	.description {
+		color: var(--color-ink-2);
+		font-size: 0.8125rem;
+	}
+
+	.track {
+		position: relative;
+		height: 32px;
+		border-radius: 999px;
+		background: var(--color-surface);
+		container-type: inline-size;
+	}
+
+	.ball {
+		position: absolute;
+		top: 4px;
+		left: 4px;
+		width: 24px;
+		height: 24px;
+		border-radius: 50%;
+		background: var(--color-leaf);
+		transition-property: transform;
+	}
+
+	[data-playing] .ball {
+		transform: translateX(calc(100cqw - 32px));
+	}
+
+	.curve {
+		width: 88px;
+		height: 88px;
+		overflow: visible;
+	}
+
+	.curve-frame {
+		fill: var(--color-surface);
+		stroke: var(--color-line);
+		stroke-width: 1;
+	}
+
+	.curve-handles {
+		fill: none;
+		stroke: var(--color-line-2);
+		stroke-width: 1;
+		stroke-dasharray: 3 3;
+	}
+
+	.curve-line {
+		fill: none;
+		stroke: var(--color-leaf);
+		stroke-width: 3;
+		stroke-linecap: round;
+	}
+
+	@media (max-width: 720px) {
+		.row,
+		.row.easing {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+</style>

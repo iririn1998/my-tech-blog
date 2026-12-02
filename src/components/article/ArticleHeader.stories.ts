@@ -1,7 +1,6 @@
 import ArticleHeader from './ArticleHeader.astro';
 
 const meta = {
-	title: 'Article/ArticleHeader',
 	component: ArticleHeader,
 };
 

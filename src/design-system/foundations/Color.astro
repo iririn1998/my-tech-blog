@@ -1,0 +1,307 @@
+---
+/**
+ * Foundations / Color — 色のトークン一覧とコントラスト比。
+ * 値と役割は src/styles/tokens.css から読み込むので、このファイルを編集しなくても一覧が更新される。
+ */
+import DocPage from '../docs/DocPage.astro';
+import DocSection from '../docs/DocSection.astro';
+import TokenName from '../docs/TokenName.astro';
+import Usage from '../docs/Usage.astro';
+import { contrastLevel, contrastRatio } from '../lib/color';
+import { getToken, groupLabel, groupTokens } from '../lib/tokens';
+
+const palette = groupTokens('色');
+
+/** コントラスト比を確かめる組み合わせ: 文字に使う色 × 背景に使う色 */
+const foregrounds = [
+	'--color-ink',
+	'--color-ink-2',
+	'--color-muted',
+	'--color-leaf-2',
+	'--color-leaf',
+	'--color-apple-ink',
+].map(getToken);
+const backgrounds = ['--color-bg', '--color-surface', '--color-surface-2', '--color-leaf-soft'].map(
+	getToken,
+);
+const codePairs = [
+	['--color-code-ink', '--color-code-bg'],
+	['--color-code-muted', '--color-code-bg'],
+	['--color-code-ink', '--color-code-chip'],
+].map(([fg, bg]) => [getToken(fg), getToken(bg)] as const);
+
+const themes = [
+	{ key: 'light', label: 'ライト' },
+	{ key: 'dark', label: 'ダーク' },
+] as const;
+
+function valueIn(token: ReturnType<typeof getToken>, theme: 'light' | 'dark'): string {
+	return theme === 'dark' ? (token.dark ?? token.light) : token.light;
+}
+---
+
+<DocPage eyebrow="Foundations" title="Color">
+	<p slot="lead">
+		色は役割の名前で参照します。アクセントは、操作・現在地・進捗を示す<strong>リーフ</strong>と、ロゴと要所の強調だけに使う<strong
+			>アップル</strong
+		>の 2 色です。各色はライトとダークの両方の値を持ちます。
+	</p>
+
+	<DocSection index="01" id="color-principles" title="使い分け">
+		<ol class="doc-list">
+			<li>
+				<strong>色は役割の名前で指定する</strong>
+				<span
+					>コンポーネントでは <code>#1e7a52</code> のような値を直接書かず、<code>var(--color-leaf)</code
+					> のように役割の名前で参照します。テーマの切り替えはトークンの値だけで行います。</span
+				>
+			</li>
+			<li>
+				<strong>リーフは「操作できる」「今ここ」を示す</strong>
+				<span>リンク、フォーカスリング、現在地の印、進捗、主タグに使います。装飾目的では使いません。</span
+				>
+			</li>
+			<li>
+				<strong>アップルは本文やリンクに使わない</strong>
+				<span
+					>エラー表現と混同しないよう、ロゴと要所の強調だけに使います。状態の変化をアップルだけで伝えることはしません。</span
+				>
+			</li>
+			<li>
+				<strong>色の違いだけに頼らない</strong>
+				<span
+					>ホバーや現在地は、色に加えて下線・塗り・形の変化でも伝えます。文字色は背景に対して 4.5:1
+					以上のコントラスト比を保ちます。</span
+				>
+			</li>
+		</ol>
+	</DocSection>
+
+	<DocSection index="02" id="color-palette" title="パレット">
+		<p class="doc-note">
+			左半分がライト、右半分がダークの値です。トークン名を押すと <code>var()</code
+			> の形でコピーできます。
+		</p>
+		{
+			palette.map(([group, list]) => (
+				<>
+					<h3>{groupLabel(group)}</h3>
+					<ul class="swatches">
+						{list.map((token) => (
+							<li class="swatch">
+								<div class="chip" aria-hidden="true">
+									<span style={`--swatch: ${token.light}`} />
+									<span style={`--swatch: ${token.dark ?? token.light}`} />
+								</div>
+								<div class="info">
+									<TokenName name={token.name} />
+									{token.description && <p class="description">{token.description}</p>}
+									<p class="doc-value">
+										{token.light}
+										{token.dark ? ` / ${token.dark}` : ' (両テーマ共通)'}
+									</p>
+									<Usage name={token.name} />
+								</div>
+							</li>
+						))}
+					</ul>
+				</>
+			))
+		}
+	</DocSection>
+
+	<DocSection index="03" id="color-contrast" title="コントラスト比">
+		<p class="doc-note">
+			文字に使う色と背景の組み合わせごとの、WCAG 2.2
+			のコントラスト比です。本文は AA (4.5:1) 以上、大きな見出しやアイコンは AA Large (3:1)
+			以上を目安にします。
+		</p>
+		{
+			themes.map((theme) => (
+				<>
+					<h3>{theme.label}テーマ</h3>
+					<div class="doc-table-wrap">
+						<table class="doc-table contrast">
+							<thead>
+								<tr>
+									<th scope="col">文字 \ 背景</th>
+									{backgrounds.map((bg) => (
+										<th scope="col">
+											<span class="mono">{bg.name.replace('--color-', '')}</span>
+										</th>
+									))}
+								</tr>
+							</thead>
+							<tbody>
+								{foregrounds.map((fg) => (
+									<tr>
+										<th scope="row" class="mono">
+											{fg.name.replace('--color-', '')}
+										</th>
+										{backgrounds.map((bg) => {
+											const ratio = contrastRatio(valueIn(fg, theme.key), valueIn(bg, theme.key));
+											const level = ratio === undefined ? undefined : contrastLevel(ratio);
+											return (
+												<td>
+													<div
+														class="sample"
+														style={`color: ${valueIn(fg, theme.key)}; background: ${valueIn(bg, theme.key)}`}
+													>
+														Aa あ
+													</div>
+													{ratio !== undefined && (
+														<span class:list={['ratio', { ng: level === 'NG' }]}>
+															<span class="mono">{ratio.toFixed(2)}</span>
+															<span class="level">{level}</span>
+														</span>
+													)}
+												</td>
+											);
+										})}
+									</tr>
+								))}
+							</tbody>
+						</table>
+					</div>
+				</>
+			))
+		}
+
+		<h3>コードブロック</h3>
+		<p class="doc-note">コードブロックはどちらのテーマでも暗い背景です。</p>
+		<div class="doc-table-wrap">
+			<table class="doc-table contrast">
+				<thead>
+					<tr>
+						<th scope="col">文字</th>
+						<th scope="col">背景</th>
+						{themes.map((theme) => <th scope="col">{theme.label}</th>)}
+					</tr>
+				</thead>
+				<tbody>
+					{
+						codePairs.map(([fg, bg]) => (
+							<tr>
+								<th scope="row" class="mono">
+									{fg.name.replace('--color-', '')}
+								</th>
+								<td class="mono">{bg.name.replace('--color-', '')}</td>
+								{themes.map((theme) => {
+									const ratio = contrastRatio(valueIn(fg, theme.key), valueIn(bg, theme.key));
+									const level = ratio === undefined ? undefined : contrastLevel(ratio);
+									return (
+										<td>
+											<div
+												class="sample"
+												style={`color: ${valueIn(fg, theme.key)}; background: ${valueIn(bg, theme.key)}`}
+											>
+												const a = 1;
+											</div>
+											{ratio !== undefined && (
+												<span class:list={['ratio', { ng: level === 'NG' }]}>
+													<span class="mono">{ratio.toFixed(2)}</span>
+													<span class="level">{level}</span>
+												</span>
+											)}
+										</td>
+									);
+								})}
+							</tr>
+						))
+					}
+				</tbody>
+			</table>
+		</div>
+	</DocSection>
+</DocPage>
+
+<style>
+	code {
+		padding: 0.1em 0.4em;
+		border-radius: var(--radius-sm);
+		background: var(--color-surface-2);
+		font-family: var(--font-mono);
+		font-size: 0.86em;
+	}
+
+	.swatches {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+		gap: 16px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.swatch {
+		display: flex;
+		flex-direction: column;
+		overflow: hidden;
+		border: 1px solid var(--color-line);
+		border-radius: var(--radius-lg);
+	}
+
+	.chip {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		height: 72px;
+		border-bottom: 1px solid var(--color-line);
+		/* 半透明の色が分かるように市松模様を敷く */
+		background: repeating-conic-gradient(#d9dcd6 0 25%, #ffffff 0 50%) 0 0 / 12px 12px;
+	}
+
+	.chip span {
+		background: var(--swatch);
+	}
+
+	.info {
+		display: grid;
+		gap: 6px;
+		justify-items: start;
+		padding: 12px 14px 14px;
+	}
+
+	.description {
+		margin: 0;
+		color: var(--color-ink-2);
+		font-size: 0.8125rem;
+		line-height: 1.6;
+	}
+
+	.doc-value {
+		margin: 0;
+	}
+
+	.contrast td {
+		min-width: 120px;
+	}
+
+	.sample {
+		width: fit-content;
+		margin-bottom: 6px;
+		padding: 2px 10px;
+		border: 1px solid var(--color-line);
+		border-radius: var(--radius-sm);
+		font-weight: 500;
+		white-space: nowrap;
+	}
+
+	.ratio {
+		display: inline-flex;
+		gap: 6px;
+		align-items: baseline;
+		color: var(--color-ink-2);
+		font-size: 0.78125rem;
+	}
+
+	.level {
+		color: var(--color-leaf-2);
+		font-weight: 700;
+	}
+
+	/* 基準に届かない組み合わせは、色だけでなく打ち消し線でも示す */
+	.ng .level {
+		color: var(--color-muted);
+		text-decoration: line-through;
+	}
+</style>

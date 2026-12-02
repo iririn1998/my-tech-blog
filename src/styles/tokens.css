@@ -7,39 +7,55 @@
  *
  * テーマは <html data-theme="light|dark"> で切り替える。
  * JavaScript が動かない環境では OS の設定 (prefers-color-scheme) に従う。
+ *
+ * 書式: 分類名だけを書いたコメント行 (例: 色: 面) で分類を始め、各トークンの行末コメントに役割を書く。
+ * Astrobook のデザインシステム (src/design-system/foundations) はこのファイルを読んで一覧を作る。
  */
 
 :root {
 	color-scheme: light;
 
-	/* 色 */
-	--color-bg: #ffffff;
-	--color-surface: #f5f6f3;
-	--color-surface-2: #ebeee9;
-	--color-ink: #15181b;
-	--color-ink-2: #3b4147;
-	--color-muted: #5d646b;
-	--color-line: #e1e4de;
-	--color-line-2: #c8cdc5;
-	--color-leaf: #1e7a52;
-	--color-leaf-2: #15613f;
-	--color-leaf-soft: #e2f1e8;
-	--color-apple: #d9423b;
-	--color-apple-ink: #b8352e;
-	--color-apple-soft: #fbe8e6;
-	--color-apple-highlight: #f4a49d;
-	--color-code-bg: #111618;
-	--color-code-border: #232b2f;
-	--color-code-ink: #c9d2ce;
-	--color-code-muted: #62706b;
-	--color-code-chip: #1a2124;
-	--color-shadow: rgb(21 24 27 / 0.3);
-	--color-backdrop: rgb(10 12 14 / 0.42);
+	/* 色: 面 */
+	--color-bg: #ffffff; /* ページの背景 */
+	--color-surface: #f5f6f3; /* カード・フッター・ホバー時の塗り */
+	--color-surface-2: #ebeee9; /* 補足ラベル・インラインコード・進捗バーの溝 */
+
+	/* 色: 文字 */
+	--color-ink: #15181b; /* 見出し・本文 */
+	--color-ink-2: #3b4147; /* リード文・抜粋などの補助的な本文 */
+	--color-muted: #5d646b; /* 日付・件数・注記 */
+
+	/* 色: 線 */
+	--color-line: #e1e4de; /* 区切り線・カードの枠 */
+	--color-line-2: #c8cdc5; /* タグの枠・区切り記号など、少し強い線 */
+
+	/* 色: リーフ */
+	--color-leaf: #1e7a52; /* フォーカスリング・進捗・現在地の印 */
+	--color-leaf-2: #15613f; /* リンクと操作できる文字 */
+	--color-leaf-soft: #e2f1e8; /* 選択範囲・主タグ・強調の淡い塗り */
+
+	/* 色: アップル */
+	--color-apple: #d9423b; /* ロゴのりんご */
+	--color-apple-ink: #b8352e; /* アップル色の文字 (要所の強調) */
+	--color-apple-soft: #fbe8e6; /* アップル色の淡い塗り */
+	--color-apple-highlight: #f4a49d; /* ピクセルりんごの光沢 */
+
+	/* 色: コード */
+	--color-code-bg: #111618; /* コードブロックの背景 (どちらのテーマでも暗い) */
+	--color-code-border: #232b2f; /* コードブロックの枠・見出しの区切り */
+	--color-code-ink: #c9d2ce; /* コードブロックの文字 */
+	--color-code-muted: #62706b; /* 行番号 */
+	--color-code-chip: #1a2124; /* 言語ラベル・コピーボタンの塗り */
+
+	/* 色: 効果 */
+	--color-shadow: rgb(21 24 27 / 0.3); /* 影 (--shadow-lift などで使う) */
+	--color-backdrop: rgb(10 12 14 / 0.42); /* ダイアログの背後の幕 */
 
 	/* 文字 */
 	--font-sans:
-		'IBM Plex Sans JP', system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
-	--font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+		'IBM Plex Sans JP', system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans JP', sans-serif; /* 見出し・本文・UI */
+	--font-mono:
+		'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; /* コード・日付・数字 */
 
 	/* 動き: 時間 */
 	--dur-instant: 120ms; /* 色・下線の変化 */
@@ -52,18 +68,20 @@
 	--ease-standard: cubic-bezier(0.4, 0, 0.2, 1); /* 状態の変化 */
 	--ease-in: cubic-bezier(0.5, 0, 0.75, 0); /* 退場 */
 
-	/* 形 */
-	--radius-sm: 6px;
-	--radius-md: 10px;
-	--radius-lg: 14px;
-	--radius-xl: 20px;
-	--shadow-lift: 0 14px 28px -14px var(--color-shadow);
+	/* 形: 角丸 */
+	--radius-sm: 6px; /* インラインコード */
+	--radius-md: 10px; /* ボタン・小さなカード */
+	--radius-lg: 14px; /* カード・コードブロック・図 */
+	--radius-xl: 20px; /* 注目記事のカード・目次シート */
+
+	/* 形: 影 */
+	--shadow-lift: 0 14px 28px -14px var(--color-shadow); /* ホバーで浮き上がるカード */
 
 	/* レイアウト */
-	--layout-max-width: 1200px;
-	--layout-gutter: clamp(16px, 4vw, 40px);
-	--measure-body: 720px;
-	--header-height: 64px;
+	--layout-max-width: 1200px; /* ページ全体の最大幅 */
+	--layout-gutter: clamp(16px, 4vw, 40px); /* 画面端との余白 */
+	--measure-body: 720px; /* 記事本文の行長 */
+	--header-height: 64px; /* 固定ヘッダーの高さ (アンカー移動の余白にも使う) */
 }
 
 :root[data-theme='dark'] {

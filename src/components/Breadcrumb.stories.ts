@@ -1,7 +1,6 @@
 import Breadcrumb from './Breadcrumb.astro';
 
 const meta = {
-	title: 'Components/Breadcrumb',
 	component: Breadcrumb,
 };
 

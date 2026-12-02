@@ -1,0 +1,289 @@
+---
+/**
+ * Astrobook のトップページ。デザインシステムの概要と、Foundations / コンポーネントの目次を表示する。
+ * 目次は Astrobook が集めた stories の一覧から作るので、stories を追加すると自動で載る。
+ */
+import storyModules from 'virtual:astrobook/story-modules.mjs';
+import config from 'virtual:astrobook/global-config.mjs';
+import DocPage from '../docs/DocPage.astro';
+import DocSection from '../docs/DocSection.astro';
+import { tokens } from '../lib/tokens';
+
+const FOUNDATIONS_DIR = 'design-system/foundations';
+
+/** Foundations の各ページの説明 (表示順もこの順) */
+const foundationDescriptions: Record<string, string> = {
+	Color: 'リーフとアップルの 2 色、役割で名前を付けた色、コントラスト比',
+	Typography: '書体と本文の基本、文字サイズの棚卸し',
+	Motion: '動きの原則と、時間・加減速のトークン',
+	Shape: '角丸と影',
+	Layout: 'ページの骨組みと、ブレークポイントの棚卸し',
+};
+
+function storyHref(id: string): string {
+	return `${config.dashboardBase.replace(/\/$/, '')}/${id}/`;
+}
+
+const foundationOrder = Object.keys(foundationDescriptions);
+const foundations = storyModules
+	.filter((module) => module.directory === FOUNDATIONS_DIR)
+	.sort((a, b) => foundationOrder.indexOf(a.name) - foundationOrder.indexOf(b.name));
+
+const componentModules = storyModules.filter((module) => !module.directory.startsWith('design-system'));
+const componentGroups = Map.groupBy(componentModules, (module) => module.directory);
+const storyCount = componentModules.reduce((sum, module) => sum + module.stories.length, 0);
+
+const stats = [
+	{ label: 'トークン', value: tokens.length },
+	{ label: 'コンポーネント', value: componentModules.length },
+	{ label: 'ストーリー', value: storyCount },
+];
+---
+
+<DocPage eyebrow="web牧場 Design System" title="Quiet Motion">
+	<p slot="lead">
+		「いりりんご🍎web牧場」のデザインシステムです。テーマは「読むことを邪魔しない動き」。色・文字・動き・形の値をトークンとして定義し、コンポーネントはその役割名だけを参照します。
+	</p>
+
+	<dl class="stats">
+		{
+			stats.map((stat) => (
+				<div class="stat">
+					<dt>{stat.label}</dt>
+					<dd class="mono">{stat.value}</dd>
+				</div>
+			))
+		}
+	</dl>
+
+	<DocSection index="01" id="home-principles" title="原則">
+		<ol class="doc-list">
+			<li>
+				<strong>読むことを邪魔しない</strong>
+				<span>記事本文・コード・画像は表示したあとに動かさず、装飾より読みやすさを優先します。</span>
+			</li>
+			<li>
+				<strong>動きは状態を伝えるときだけ</strong>
+				<span
+					>ホバー・現在地・進捗・完了を知らせるために、速く一度だけ動かします。モーション軽減の設定では即時に切り替えます。</span
+				>
+			</li>
+			<li>
+				<strong>色は 2 色だけ</strong>
+				<span
+					>操作・現在地・進捗を示すリーフと、ロゴと要所の強調だけに使うアップル。色の違いだけに頼らず、形や下線でも伝えます。</span
+				>
+			</li>
+			<li>
+				<strong>値はトークンから</strong>
+				<span
+					>色・書体・時間・角丸などは src/styles/tokens.css に定義し、コンポーネントは役割名で参照します。このサイトの一覧もそのファイルから自動で作っています。</span
+				>
+			</li>
+		</ol>
+	</DocSection>
+
+	<DocSection index="02" id="home-foundations" title="Foundations">
+		<ul class="cards">
+			{
+				foundations.map((module) => (
+					<li>
+						<a class="card" href={storyHref(module.stories[0].id)}>
+							<span class="card-title">{module.name}</span>
+							<span class="card-text">{foundationDescriptions[module.name]}</span>
+							<svg class="arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+								<path d="M5 12h13M13 6.5 18.5 12 13 17.5" />
+							</svg>
+						</a>
+					</li>
+				))
+			}
+		</ul>
+	</DocSection>
+
+	<DocSection index="03" id="home-components" title="コンポーネント">
+		<p class="doc-note">
+			src 以下の <code>*.stories.ts</code> から自動で作った目次です。
+		</p>
+		<div class="groups">
+			{
+				[...componentGroups].map(([directory, modules]) => (
+					<section class="group">
+						<h3 class="mono">{directory}/</h3>
+						<ul class="modules">
+							{modules.map((module) => (
+								<li class="module">
+									<a class="link-wipe module-name" href={storyHref(module.stories[0].id)}>
+										{module.name}
+									</a>
+									<span class="module-stories">
+										{module.stories.map((story) => story.name).join(' · ')}
+									</span>
+								</li>
+							))}
+						</ul>
+					</section>
+				))
+			}
+		</div>
+	</DocSection>
+
+	<DocSection index="04" id="home-contribute" title="コンポーネントを追加する">
+		<p class="doc-note">
+			コンポーネントと同じディレクトリに <code>*.stories.ts</code>
+			を置くと、ここに載ります。書き方は Storybook の Component Story Format (CSF3) の一部
+			(<code>args</code> と <code>decorators</code>) です。新しいファイルを追加したら、開発サーバーを再起動してください。
+		</p>
+		<pre class="doc-code"><code>{`// src/components/Button.stories.ts
+import { withSlots, centered } from '../design-system/story';
+import Button from './Button.astro';
+
+// スロットを渡さないコンポーネントは export default { component: Button } でよい
+const { meta, story } = withSlots(Button);
+export default meta;
+
+export const Primary = story({
+	args: { variant: 'primary' },
+	slot: '保存する',
+	decorators: [centered],
+});`}</code></pre>
+	</DocSection>
+</DocPage>
+
+<style>
+	code {
+		padding: 0.1em 0.4em;
+		border-radius: var(--radius-sm);
+		background: var(--color-surface-2);
+		font-family: var(--font-mono);
+		font-size: 0.86em;
+		letter-spacing: 0;
+	}
+
+	pre code {
+		padding: 0;
+		background: none;
+		font-size: inherit;
+	}
+
+	.stats {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 12px;
+		margin: -24px 0 0;
+	}
+
+	.stat {
+		display: grid;
+		min-width: 140px;
+		padding: 14px 20px;
+		border: 1px solid var(--color-line);
+		border-radius: var(--radius-lg);
+	}
+
+	.stat dt {
+		color: var(--color-muted);
+		font-size: 0.78125rem;
+	}
+
+	.stat dd {
+		margin: 0;
+		color: var(--color-ink);
+		font-size: 1.75rem;
+		font-weight: 500;
+		line-height: 1.3;
+	}
+
+	.cards {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+		gap: 16px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.card:any-link {
+		position: relative;
+		display: grid;
+		gap: 6px;
+		height: 100%;
+		padding: 20px 52px 20px 20px;
+		border: 1px solid var(--color-line);
+		border-radius: var(--radius-lg);
+		color: var(--color-ink);
+		text-decoration: none;
+		transition: border-color var(--dur-fast) var(--ease-standard);
+	}
+
+	.card-title {
+		font-size: 1.125rem;
+		font-weight: 700;
+	}
+
+	.card-text {
+		color: var(--color-ink-2);
+		font-size: 0.875rem;
+		line-height: 1.7;
+	}
+
+	.arrow {
+		position: absolute;
+		top: 22px;
+		right: 20px;
+		width: 20px;
+		height: 20px;
+		fill: none;
+		stroke: var(--color-leaf-2);
+		stroke-width: 2;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		transition: transform var(--dur-base) var(--ease-out);
+	}
+
+	@media (hover: hover) {
+		.card:hover {
+			border-color: var(--color-leaf);
+		}
+
+		.card:hover .arrow {
+			transform: translateX(4px);
+		}
+	}
+
+	.groups {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+		gap: 0 32px;
+	}
+
+	.group h3 {
+		margin: 24px 0 8px;
+		color: var(--color-muted);
+		font-size: 0.8125rem;
+		font-weight: 500;
+	}
+
+	.modules {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.module {
+		display: grid;
+		gap: 2px;
+		padding: 10px 0;
+		border-bottom: 1px solid var(--color-line);
+	}
+
+	.module-name {
+		width: fit-content;
+		font-weight: 500;
+	}
+
+	.module-stories {
+		color: var(--color-muted);
+		font-size: 0.78125rem;
+	}
+</style>

@@ -1,44 +1,26 @@
+import { withSlots } from '../design-system/story';
 import Tag from './Tag.astro';
 
-const meta = {
-	title: 'Components/Tag',
-	component: Tag,
-	argTypes: {
-		variant: {
-			control: 'select',
-			options: ['accent', 'outline', 'neutral'],
-		},
-	},
-};
+const { meta, story } = withSlots(Tag);
 
 export default meta;
 
-export const Accent = {
-	args: {
-		variant: 'accent',
-		slots: { default: 'React' },
-	},
-};
+export const Accent = story({
+	args: { variant: 'accent' },
+	slot: 'React',
+});
 
-export const Outline = {
-	args: {
-		variant: 'outline',
-		slots: { default: 'TypeScript' },
-	},
-};
+export const Outline = story({
+	args: { variant: 'outline' },
+	slot: 'TypeScript',
+});
 
-export const Neutral = {
-	args: {
-		variant: 'neutral',
-		slots: { default: '特集' },
-	},
-};
+export const Neutral = story({
+	args: { variant: 'neutral' },
+	slot: '特集',
+});
 
-export const AsLink = {
-	args: {
-		variant: 'outline',
-		href: '#tag-React',
-		count: 1,
-		slots: { default: 'React' },
-	},
-};
+export const AsLink = story({
+	args: { variant: 'outline', href: '#tag-React', count: 1 },
+	slot: 'React',
+});
