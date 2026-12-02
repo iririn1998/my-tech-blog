@@ -1,0 +1,23 @@
+---
+/**
+ * スロットを持つコンポーネントを Astrobook で表示するためのラッパー。
+ *
+ * Astrobook は stories の args を props としてコンポーネントに渡すだけで、スロットは渡せない。
+ * そこで stories の component をこのラッパーにして、対象のコンポーネントと既定スロットの HTML を args で受け取る。
+ * 直接使わずに `withSlots()` (./index.ts) から使う。
+ *
+ * Astro はスロット名を動的に決められないため、扱えるのは既定のスロットだけ。
+ * 名前付きスロットを確認したいときは、ストーリー専用のラッパーコンポーネントを書く。
+ */
+interface Props {
+	/** 表示するコンポーネント */
+	of: (props: Record<string, unknown>) => unknown;
+	/** 既定のスロットに入れる HTML */
+	slot?: string;
+	[prop: string]: unknown;
+}
+
+const { of: Component, slot, ...props } = Astro.props;
+---
+
+<Component {...props}>{slot !== undefined && <Fragment set:html={slot} />}</Component>

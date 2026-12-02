@@ -1,11 +1,7 @@
 import HomeHero from './HomeHero.astro';
 
 const meta = {
-	title: 'Home/HomeHero',
 	component: HomeHero,
-	parameters: {
-		layout: 'fullscreen',
-	},
 };
 
 export default meta;

@@ -25,4 +25,4 @@ pnpm-debug.log*
 
 claude_design/
 docs/
-storybook-static/
+dist-astrobook/

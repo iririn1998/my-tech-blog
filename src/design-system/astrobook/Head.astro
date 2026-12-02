@@ -1,0 +1,44 @@
+---
+/**
+ * Astrobook の <head> に追加するタグ。ブログ本体 (src/layouts/BaseLayout.astro) と同じフォントを読み込む。
+ */
+---
+
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+	href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@400;500;700&display=swap"
+	rel="stylesheet"
+/>
+
+<!--
+	Astrobook のテーマ切替は <html data-theme> を書き換えるので、ブログのトークン (src/styles/tokens.css) もそのまま追従する。
+	逆に、ストーリー内のテーマ切替ボタン (ThemeToggle) で data-theme が変わったときは、Astrobook のサイドバーも合わせる。
+-->
+<script is:inline>
+	(() => {
+		const root = document.documentElement;
+
+		// Astrobook はクライアントルーター (ClientRouter) でストーリー間を移動するが、
+		// それだとコンポーネントの <script> が初回しか動かない。ブログ本体と同じく毎回ページを読み込み直す。
+		// (サイドバーのスクロール位置は Astrobook が sessionStorage から復元する)
+		document.addEventListener(
+			'click',
+			(event) => {
+				const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
+				if (link) link.setAttribute('data-astro-reload', '');
+			},
+			{ capture: true },
+		);
+
+		new MutationObserver(() => {
+			const theme = root.dataset.theme;
+			if (theme !== 'light' && theme !== 'dark') return;
+			if (root.classList.contains('dark') !== (theme === 'dark')) {
+				window.astroThemeToggle?.setTheme?.(theme);
+			}
+		}).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+	})();
+</script>

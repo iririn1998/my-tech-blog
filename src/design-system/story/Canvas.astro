@@ -1,0 +1,42 @@
+---
+/**
+ * Astrobook のデコレーター。ストーリーの表示領域 (キャンバス) の余白と配置を切り替える。
+ * 直接使わずに `fullscreen` / `centered` / `width()` (./index.ts) から使う。
+ *
+ * - padded (既定): キャンバスに余白を付ける。デコレーターなしでも同じ見た目になる
+ * - fullscreen: 余白なし。ヘッダーやヒーローなど、画面幅いっぱいに置くコンポーネント向け
+ * - centered: 上下左右の中央に置く。ボタンやアイコンなど小さいコンポーネント向け
+ */
+interface Props {
+	layout?: 'padded' | 'fullscreen' | 'centered';
+	/** コンテンツの最大幅。一覧の 1 行など、実際の置き場所の幅で確認したいときに指定する */
+	maxWidth?: string;
+}
+
+const { layout = 'padded', maxWidth } = Astro.props;
+---
+
+<div
+	class:list={['canvas', layout]}
+	data-story-layout={layout}
+	style={maxWidth ? `--canvas-max-width: ${maxWidth}` : undefined}
+>
+	<slot />
+</div>
+
+<style>
+	.canvas {
+		max-width: var(--canvas-max-width, none);
+	}
+
+	.centered {
+		display: grid;
+		place-items: center;
+		max-width: none;
+		min-height: calc(100dvh - 2 * var(--astrobook-canvas-padding, 0px));
+	}
+
+	.centered > :global(*) {
+		max-width: var(--canvas-max-width, none);
+	}
+</style>

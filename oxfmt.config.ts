@@ -6,5 +6,11 @@ export default defineConfig({
 	useTabs: true,
 	singleQuote: true,
 	trailingComma: 'all',
-	ignorePatterns: ['dist/**', '.astro/**', 'node_modules/**', '.pnpm-store/**'],
+	ignorePatterns: [
+		'dist/**',
+		'dist-astrobook/**',
+		'.astro/**',
+		'node_modules/**',
+		'.pnpm-store/**',
+	],
 });

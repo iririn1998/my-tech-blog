@@ -1,7 +1,6 @@
 import FeaturedArticle from './FeaturedArticle.astro';
 
 const meta = {
-	title: 'Home/FeaturedArticle',
 	component: FeaturedArticle,
 };
 

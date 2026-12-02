@@ -1,7 +1,6 @@
 import TableOfContents from './TableOfContents.astro';
 
 const meta = {
-	title: 'Article/TableOfContents',
 	component: TableOfContents,
 };
 

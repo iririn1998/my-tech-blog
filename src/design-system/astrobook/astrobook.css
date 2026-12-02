@@ -1,0 +1,85 @@
+/*
+ * Astrobook の画面に当てるスタイル。ブログの global.css の後に読み込まれる。
+ *
+ * - ストーリーの表示領域 (キャンバス) の余白を決める
+ * - Astrobook のサイドバーをブログのトークンで塗り直し、ライト / ダークの両方でサイトと同じ色にする
+ *
+ * Astrobook の UI は <html data-astrobook-root> の中にある。サイドバーのクラス名はハッシュ化されていない
+ * 意味のある名前 (astrobook-sidebar-*) だけを使い、Astrobook の更新で壊れにくくする。
+ */
+
+/* ---- キャンバス ---- */
+
+[data-astrobook-root] > body > main {
+	--astrobook-canvas-padding: clamp(16px, 3vw, 32px);
+	padding: var(--astrobook-canvas-padding);
+	background: var(--color-bg);
+}
+
+/* fullscreen デコレーター (src/design-system/story) を使ったストーリーは余白なし */
+[data-astrobook-root] > body > main:has(> [data-story-layout='fullscreen']) {
+	--astrobook-canvas-padding: 0px;
+}
+
+/* ---- サイドバー ---- */
+
+[data-astrobook-root] #astrobook-sidebar {
+	border-color: var(--color-line);
+	background: var(--color-surface);
+	color: var(--color-ink-2);
+	/* ブログ本文向けの行間・字間を引き継がない */
+	line-height: 1.5;
+	letter-spacing: normal;
+}
+
+/* global.css のリンクの下線と色を打ち消す */
+#astrobook-sidebar a:any-link {
+	color: var(--color-ink);
+	text-decoration: none;
+}
+
+#astrobook-sidebar .astrobook-sidebar-link {
+	color: var(--color-ink-2);
+	transition:
+		color var(--dur-instant) var(--ease-standard),
+		background-color var(--dur-instant) var(--ease-standard);
+}
+
+#astrobook-sidebar .astrobook-sidebar-collapsible-link {
+	color: var(--color-muted);
+	font-weight: 500;
+}
+
+#astrobook-sidebar .astrobook-sidebar-story-link-active {
+	background: var(--color-leaf-soft);
+	color: var(--color-leaf-2);
+	font-weight: 500;
+}
+
+#astrobook-sidebar .astrobook-sidebar-button {
+	background: transparent;
+	color: var(--color-muted);
+}
+
+#astrobook-sidebar .astrobook-sidebar-button[data-active] {
+	background: var(--color-surface-2);
+	color: var(--color-ink);
+}
+
+@media (hover: hover) {
+	#astrobook-sidebar .astrobook-sidebar-link:hover,
+	#astrobook-sidebar .astrobook-sidebar-button:hover {
+		background: var(--color-surface-2);
+		color: var(--color-ink);
+	}
+
+	#astrobook-sidebar .astrobook-sidebar-story-link-active:hover {
+		background: var(--color-leaf-soft);
+		color: var(--color-leaf-2);
+	}
+}
+
+#astrobook-sidebar .astrobook-focus-ring:focus-visible {
+	outline: 2px solid var(--color-leaf);
+	outline-offset: -2px;
+}
