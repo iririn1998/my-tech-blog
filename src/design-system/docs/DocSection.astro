@@ -1,0 +1,39 @@
+---
+/**
+ * ドキュメントページ (DocPage) の 1 セクション。番号 + 見出し + 本文。
+ * 見出しはブログのトップページと同じ SectionHeading を使う。
+ * 本文の中の h3 は小見出しとして、ここで余白と文字の大きさをそろえる。
+ */
+import SectionHeading from '../../components/SectionHeading.astro';
+
+interface Props {
+	/** 見出しの前に表示する番号 (例: "01") */
+	index: string;
+	/** 見出し (h2) の id。ページ内で重複しないよう、ページ名を前に付ける (例: "color-palette") */
+	id: string;
+	title: string;
+}
+
+const { index, id, title } = Astro.props;
+---
+
+<section class="doc-section" aria-labelledby={id}>
+	<SectionHeading index={index} id={id} title={title} />
+	<slot />
+</section>
+
+<style>
+	.doc-section {
+		margin-top: 64px;
+	}
+</style>
+
+<style is:global>
+	:where(.doc-section) h3 {
+		margin: 36px 0 14px;
+		color: var(--color-ink);
+		font-size: 1.0625rem;
+		font-weight: 700;
+		line-height: 1.5;
+	}
+</style>

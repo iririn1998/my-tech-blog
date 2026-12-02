@@ -1,0 +1,110 @@
+---
+/**
+ * トークンの使用箇所。`var(--name)` で参照しているファイルの数を表示し、開くとファイルの一覧が見える。
+ * サイトのソースコードから集計するので (../lib/source.ts)、コンポーネントを変更すると自動で更新される。
+ * どこからも参照されていないトークンは「未使用」と表示し、削除や統合を検討するきっかけにする。
+ */
+import { findTokenUsages } from '../lib/source';
+
+interface Props {
+	/** カスタムプロパティ名 (例: "--color-bg") */
+	name: string;
+}
+
+const { name } = Astro.props;
+const files = findTokenUsages(name);
+---
+
+{
+	files.length === 0 ? (
+		<span class="usage unused">未使用</span>
+	) : (
+		<details class="usage">
+			<summary>
+				<svg class="chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+					<path d="M9 6l6 6-6 6" />
+				</svg>
+				<span class="mono">{files.length}</span> ファイルで使用
+			</summary>
+			<ul class="files">
+				{files.map((file) => (
+					<li class="mono">
+						{/* 幅が狭いときは単語の途中ではなく / の後ろで折り返す */}
+						{file.split('/').map((part, index) => (
+							<>
+								{index > 0 && (
+									<>
+										/<wbr />
+									</>
+								)}
+								{part}
+							</>
+						))}
+					</li>
+				))}
+			</ul>
+		</details>
+	)
+}
+
+<style>
+	.usage {
+		color: var(--color-muted);
+		font-size: 0.75rem;
+		line-height: 1.6;
+	}
+
+	/* 未使用は色だけでなく破線の枠でも示す */
+	.unused {
+		display: inline-block;
+		padding: 0 8px;
+		border: 1px dashed var(--color-line-2);
+		border-radius: 999px;
+	}
+
+	summary {
+		display: inline-flex;
+		align-items: center;
+		gap: 2px;
+		width: fit-content;
+		border-radius: 4px;
+		cursor: pointer;
+		list-style: none;
+		transition: color var(--dur-instant) var(--ease-standard);
+	}
+
+	summary::-webkit-details-marker {
+		display: none;
+	}
+
+	@media (hover: hover) {
+		summary:hover {
+			color: var(--color-ink);
+		}
+	}
+
+	.chevron {
+		width: 12px;
+		height: 12px;
+		margin-right: 2px;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2.5;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		transition: transform var(--dur-fast) var(--ease-standard);
+	}
+
+	.usage[open] .chevron {
+		transform: rotate(90deg);
+	}
+
+	.files {
+		margin: 4px 0 0;
+		padding: 0 0 0 14px;
+		border-left: 1px solid var(--color-line);
+		list-style: none;
+		color: var(--color-ink-2);
+		overflow-wrap: break-word;
+	}
+</style>
