@@ -1,0 +1,136 @@
+---
+/**
+ * トークン名。押すと `var(--name)` の形でクリップボードにコピーする。
+ * コピーできたかどうかはアイコンの切り替えと、スクリーンリーダー向けの読み上げで知らせる。
+ */
+interface Props {
+	/** カスタムプロパティ名 (例: "--color-bg") */
+	name: string;
+}
+
+const { name } = Astro.props;
+const value = `var(${name})`;
+---
+
+<button class="token-name" type="button" data-copy-token={value} title={`${value} をコピー`}>
+	<span class="name mono">{name}</span>
+	<span class="visually-hidden">を var() の形でコピー</span>
+	<svg class="icon icon-copy" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+		<rect x="8.5" y="8.5" width="11" height="11" rx="2"></rect>
+		<path d="M15.5 8.5v-2a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"></path>
+	</svg>
+	<svg class="icon icon-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+		<path d="M5 12.5 10 17.5 19 7"></path>
+	</svg>
+</button>
+
+<script>
+	/** コピー完了の表示を戻すまでの時間 */
+	const COPIED_MS = 1600;
+	const timers = new WeakMap<HTMLElement, number>();
+	let status: HTMLElement | undefined;
+
+	/** 結果を読み上げる領域。ページに 1 つだけ作る */
+	function announce(message: string) {
+		if (!status) {
+			status = document.createElement('p');
+			status.className = 'visually-hidden';
+			status.setAttribute('role', 'status');
+			document.body.append(status);
+		}
+		status.textContent = message;
+	}
+
+	document.addEventListener('click', async (event) => {
+		const button =
+			event.target instanceof Element
+				? event.target.closest<HTMLElement>('[data-copy-token]')
+				: null;
+		const value = button?.dataset.copyToken;
+		if (!button || !value) return;
+
+		try {
+			await navigator.clipboard.writeText(value);
+		} catch {
+			announce(`${value} をコピーできませんでした`);
+			return;
+		}
+
+		announce(`${value} をコピーしました`);
+		button.setAttribute('data-copied', '');
+		window.clearTimeout(timers.get(button));
+		timers.set(
+			button,
+			window.setTimeout(() => button.removeAttribute('data-copied'), COPIED_MS),
+		);
+	});
+</script>
+
+<style>
+	.token-name {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		max-width: 100%;
+		min-height: 28px;
+		padding: 2px 8px;
+		border: 0;
+		border-radius: var(--radius-sm);
+		background: var(--color-surface-2);
+		color: var(--color-ink);
+		font: inherit;
+		font-size: 0.8125rem;
+		font-weight: 500;
+		line-height: 1.4;
+		text-align: left;
+		cursor: pointer;
+		transition:
+			background-color var(--dur-instant) var(--ease-standard),
+			color var(--dur-instant) var(--ease-standard);
+	}
+
+	@media (hover: hover) {
+		.token-name:hover {
+			background: var(--color-leaf-soft);
+			color: var(--color-leaf-2);
+		}
+	}
+
+	.name {
+		overflow-wrap: anywhere;
+	}
+
+	.icon {
+		flex: none;
+		width: 14px;
+		height: 14px;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+
+	.icon-copy {
+		color: var(--color-muted);
+	}
+
+	.icon-check {
+		display: none;
+		color: var(--color-leaf-2);
+	}
+
+	/* コピーできたら、色だけでなくアイコンの形でも知らせる */
+	.token-name[data-copied] {
+		background: var(--color-leaf-soft);
+		color: var(--color-leaf-2);
+	}
+
+	.token-name[data-copied] .icon-copy {
+		display: none;
+	}
+
+	.token-name[data-copied] .icon-check {
+		display: block;
+	}
+</style>

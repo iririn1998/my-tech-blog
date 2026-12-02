@@ -1,0 +1,197 @@
+---
+/**
+ * デザインシステムのドキュメントページの外枠。見出し (eyebrow + タイトル + リード文) と本文を並べる。
+ * 本文は DocSection で区切る。
+ *
+ * ページ側で使う共通のクラスもここで定義する。どれも :where() で詳細度を 0 にしているので、
+ * ページの scoped なスタイルで余白などを上書きできる。
+ * - doc-note: セクションの補足説明
+ * - doc-list: 番号付きの原則リスト (<li><strong>見出し</strong><span>説明</span></li>)
+ * - doc-value: トークンの値などの等幅表示
+ * - doc-table-wrap / doc-table: 横にはみ出す表
+ * - doc-code: コード例 (<pre class="doc-code"><code>…</code></pre>)
+ */
+interface Props {
+	/** タイトルの上に小さく表示する分類 (例: "Foundations") */
+	eyebrow: string;
+	title: string;
+}
+
+const { eyebrow, title } = Astro.props;
+---
+
+<article class="doc-page">
+	<header class="doc-header">
+		<p class="eyebrow mono">{eyebrow}</p>
+		<h1 class="title">{title}</h1>
+		{
+			Astro.slots.has('lead') && (
+				<div class="lead">
+					<slot name="lead" />
+				</div>
+			)
+		}
+	</header>
+	<slot />
+</article>
+
+<style>
+	.doc-page {
+		max-width: 1040px;
+		margin: 0 auto;
+		padding-bottom: 64px;
+	}
+
+	.doc-header {
+		margin-bottom: 48px;
+	}
+
+	.eyebrow {
+		margin: 0 0 8px;
+		color: var(--color-leaf-2);
+		font-size: 0.8125rem;
+		font-weight: 500;
+		letter-spacing: 0.06em;
+	}
+
+	.title {
+		margin: 0;
+		color: var(--color-ink);
+		font-size: clamp(2rem, 4vw, 2.75rem);
+		font-weight: 700;
+		line-height: 1.25;
+	}
+
+	.lead {
+		max-width: var(--measure-body);
+		margin-top: 16px;
+		color: var(--color-ink-2);
+		font-size: 1.0625rem;
+	}
+
+	.lead > :global(p) {
+		margin: 0;
+	}
+</style>
+
+<style is:global>
+	:where(.doc-page) .doc-note {
+		max-width: var(--measure-body);
+		margin: 0 0 20px;
+		color: var(--color-ink-2);
+		font-size: 0.875rem;
+		line-height: 1.8;
+	}
+
+	:where(.doc-page) .doc-value {
+		color: var(--color-muted);
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		letter-spacing: 0;
+		overflow-wrap: anywhere;
+	}
+
+	/* ---- 原則リスト ---- */
+
+	:where(.doc-page) .doc-list {
+		display: grid;
+		gap: 0;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		counter-reset: doc-list;
+	}
+
+	:where(.doc-page) .doc-list > li {
+		display: grid;
+		grid-template-columns: 2.5em minmax(0, 1fr);
+		gap: 2px 8px;
+		padding: 16px 0;
+		border-top: 1px solid var(--color-line);
+		counter-increment: doc-list;
+	}
+
+	:where(.doc-page) .doc-list > li:last-child {
+		border-bottom: 1px solid var(--color-line);
+	}
+
+	:where(.doc-page) .doc-list > li::before {
+		grid-row: 1 / span 2;
+		padding-top: 0.2em;
+		color: var(--color-leaf-2);
+		font-family: var(--font-mono);
+		font-size: 0.8125rem;
+		letter-spacing: 0.06em;
+		content: counter(doc-list, decimal-leading-zero);
+	}
+
+	:where(.doc-page) .doc-list > li > strong {
+		color: var(--color-ink);
+		font-weight: 700;
+	}
+
+	:where(.doc-page) .doc-list > li > span {
+		color: var(--color-ink-2);
+		font-size: 0.9375rem;
+	}
+
+	/* ---- 表 ---- */
+
+	:where(.doc-page) .doc-table-wrap {
+		overflow-x: auto;
+		border: 1px solid var(--color-line);
+		border-radius: var(--radius-lg);
+	}
+
+	:where(.doc-page) .doc-table {
+		width: 100%;
+		border-collapse: collapse;
+		font-size: 0.875rem;
+		line-height: 1.6;
+	}
+
+	:where(.doc-page) .doc-table :is(th, td) {
+		padding: 12px 16px;
+		border-bottom: 1px solid var(--color-line);
+		text-align: left;
+		vertical-align: top;
+	}
+
+	:where(.doc-page) .doc-table tbody tr:last-child :is(th, td) {
+		border-bottom: 0;
+	}
+
+	:where(.doc-page) .doc-table thead th {
+		background: var(--color-surface);
+		color: var(--color-muted);
+		font-size: 0.75rem;
+		font-weight: 500;
+		white-space: nowrap;
+	}
+
+	:where(.doc-page) .doc-table tbody th {
+		color: var(--color-ink);
+		font-weight: 500;
+	}
+
+	:where(.doc-page) .doc-table td {
+		color: var(--color-ink-2);
+	}
+
+	/* ---- コード例 ---- */
+
+	:where(.doc-page) .doc-code {
+		margin: 0;
+		padding: 18px 20px;
+		overflow-x: auto;
+		border: 1px solid var(--color-code-border);
+		border-radius: var(--radius-lg);
+		background: var(--color-code-bg);
+		color: var(--color-code-ink);
+		font-family: var(--font-mono);
+		font-size: 0.8125rem;
+		line-height: 1.7;
+		letter-spacing: 0;
+		tab-size: 2;
+	}
+</style>
